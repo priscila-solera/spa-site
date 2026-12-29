@@ -234,6 +234,7 @@ const t = useTranslations(lang);
             'mt-4 rounded-spa border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700';
           statusDiv.textContent = msgSuccess;
           form.reset();
+          if (typeof window.trackAdsConversion === 'function') window.trackAdsConversion('lead');
         } else {
           statusDiv.className =
             'mt-4 rounded-spa border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700';

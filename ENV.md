@@ -44,3 +44,15 @@ Las reseñas se obtienen en **tiempo de build** (no en cada visita) y solo se mu
 ---
 
 Después de editar `.env`, reinicia el servidor de desarrollo (`npm run dev`) o vuelve a hacer `npm run build` para que Astro cargue las nuevas variables.
+
+## Google Ads — seguimiento de conversiones (opcionales)
+
+Opcionales: si no se definen, se usan los valores de la cuenta de Blue Royale que están en `src/layouts/BaseLayout.astro` (son públicos, quedan en el HTML).
+
+- **`PUBLIC_GOOGLE_ADS_ID`** — ID de la etiqueta de Google Ads de la cuenta: `AW-10863656797`.
+- **`PUBLIC_GOOGLE_ADS_BOOKING_LABEL`** — etiqueta de la conversión «Reserva confirmada (Cal.com)». Se envía cuando Cal.com confirma la reserva (`bookingSuccessfulV2`), con el `uid` de la reserva como `transaction_id` para no contarla dos veces.
+- **`PUBLIC_GOOGLE_ADS_LEAD_LABEL`** — etiqueta de la conversión «Solicitud de cita (formulario)». Se envía cuando `/api/contact` responde con éxito.
+
+Dónde obtener las etiquetas: Google Ads → Objetivos → Conversiones → abrir la acción → Configuración de la etiqueta → «Usar Google Tag Manager» o «Instalar la etiqueta tú mismo». El valor es la parte después de la barra en `send_to: 'AW-10863656797/XXXXXXXX'`.
+
+Si las variables se agregan en Vercel, hay que volver a desplegar: son variables `PUBLIC_` y se incrustan en el build.

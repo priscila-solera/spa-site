@@ -11,6 +11,14 @@ import { fetchServices, urlFor } from '../lib/sanity.js';
 
 const defaultCalLink = import.meta.env.PUBLIC_CAL_LINK ?? 'daniel-torres-calvo';
 
+// Google Ads: etiqueta + acciones de conversión (ver ENV.md). Son valores públicos
+// (quedan visibles en el HTML); las variables de entorno, si existen, tienen prioridad.
+const googleAdsId = import.meta.env.PUBLIC_GOOGLE_ADS_ID?.trim() || 'AW-10863656797';
+const googleAdsConversions = {
+  booking: import.meta.env.PUBLIC_GOOGLE_ADS_BOOKING_LABEL?.trim() || 'j3QNCOqDm9cdEN3-mLwo',
+  lead: import.meta.env.PUBLIC_GOOGLE_ADS_LEAD_LABEL?.trim() || 'iGA8CO2Dm9cdEN3-mLwo',
+};
+
 let servicesForBooking = null;
 try {
   servicesForBooking = await fetchServices(urlFor);
@@ -70,6 +78,24 @@ const {
       href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
       rel="stylesheet"
     />
+    {googleAdsId && (
+      <>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${googleAdsId}`}></script>
+        <script is:inline define:vars={{ googleAdsId, googleAdsConversions }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { dataLayer.push(arguments); }
+          window.gtag = gtag;
+          gtag('js', new Date());
+          gtag('config', googleAdsId);
+          /** Envía una conversión de Google Ads: 'booking' (Cal.com) o 'lead' (formulario). */
+          window.trackAdsConversion = function (kind, params) {
+            var label = googleAdsConversions[kind];
+            if (!label) return;
+            gtag('event', 'conversion', Object.assign({ send_to: googleAdsId + '/' + label }, params || {}));
+          };
+        </script>
+      </>
+    )}
 <script is:inline>
       // Restaurar scroll al inicio en cada navegacion con View Transitions
       document.addEventListener('astro:after-swap', () => {

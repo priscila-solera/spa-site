@@ -150,6 +150,17 @@ export default function CalBookingOverlay({
             theme: "auto",
             styles: { branding: { brandColor: "#b8956e" } },
           });
+          // Conversión de Google Ads cuando Cal.com confirma la reserva (una por reserva).
+          const reported = new Set<string>();
+          const onBooked = (e: { detail?: { data?: { uid?: string; booking?: { uid?: string } } } }) => {
+            const data = e?.detail?.data;
+            const uid = data?.uid ?? data?.booking?.uid ?? "";
+            if (uid && reported.has(uid)) return;
+            if (uid) reported.add(uid);
+            (window as unknown as { trackAdsConversion?: (kind: string, params?: object) => void })
+              .trackAdsConversion?.("booking", uid ? { transaction_id: uid } : undefined);
+          };
+          api("on", { action: "bookingSuccessfulV2", callback: onBooked });
         }
       } catch {}
     })();
